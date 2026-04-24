@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>원제우세무사사무소 대시보드</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+:root{--bg:#f0f2f5;--surface:#fff;--border:#e4e6ea;--text:#111827;--muted:#6b7280;--accent:#1d4ed8;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);font-size:14px;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:34px;height:34px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;}
+.logo-name{font-size:15px;font-weight:700;letter-spacing:-.3px;}
+.logo-sub{font-size:11px;color:var(--muted);}
+.header-r{display:flex;align-items:center;gap:10px;}
+.updated{font-size:12px;color:var(--muted);}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:7px 14px;font-size:12px;font-family:inherit;cursor:pointer;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+main{max-width:1280px;margin:0 auto;padding:24px 20px;}
+.url-bar{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:20px;display:flex;gap:8px;align-items:center;}
+.url-bar label{font-size:12px;color:var(--muted);white-space:nowrap;}
+.url-bar input{flex:1;border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:12px;font-family:inherit;outline:none;}
+.url-bar input:focus{border-color:var(--accent);}
+.err{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px 16px;color:#dc2626;font-size:12px;margin-bottom:16px;white-space:pre-wrap;}
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px;}
+.mc{background:var(--surface);border-radius:10px;padding:14px 16px;border:1px solid var(--border);}
+.mc.blue{border-top:3px solid #2563eb;}.mc.green{border-top:3px solid #059669;}.mc.gray{border-top:3px solid #9ca3af;}
+.mc-label{font-size:11px;color:var(--muted);margin-bottom:6px;}
+.mc-val{font-size:22px;font-weight:700;letter-spacing:-1px;line-height:1;}
+.mc-unit{font-size:11px;font-weight:400;color:var(--muted);margin-left:2px;}
+.mc-sub{font-size:10px;color:var(--muted);margin-top:4px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.card{background:var(--surface);border-radius:10px;padding:18px 20px;border:1px solid var(--border);}
+.card-full{background:var(--surface);border-radius:10px;padding:18px 20px;border:1px solid var(--border);margin-bottom:14px;overflow-x:auto;}
+.card-title{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.tag{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500;}
+.tag-j{background:#dbeafe;color:#1e40af;}.tag-s{background:#d1fae5;color:#065f46;}.tag-w{background:#fef3c7;color:#92400e;}
+.badge{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:500;}
+.b법인{background:#dbeafe;color:#1e40af;}.b병의원{background:#fce7f3;color:#9d174d;}
+.b산후{background:#fef3c7;color:#92400e;}.b임대{background:#ede9fe;color:#5b21b6;}
+.b개인{background:#d1fae5;color:#065f46;}.b발달{background:#e0f2fe;color:#075985;}.b기타{background:#f3f4f6;color:#374151;}
+.bar-item{margin-bottom:9px;}
+.bar-meta{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;}
+.bar-name{font-weight:500;}.bar-nums{color:var(--muted);}
+.bar-track{background:#f3f4f6;border-radius:4px;height:20px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:11px;color:#fff;font-weight:500;transition:width .6s ease;}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px;}
+th{text-align:left;padding:7px 10px;font-size:11px;font-weight:500;color:var(--muted);border-bottom:0.5px solid var(--border);white-space:nowrap;}
+th.r{text-align:right;}
+td{padding:8px 10px;border-bottom:0.5px solid var(--border);color:var(--text);}
+td.r{text-align:right;font-variant-numeric:tabular-nums;}
+td.dash{text-align:right;color:var(--muted);}
+tr:last-child td{border-bottom:none;}
+tfoot td{font-weight:500;background:#f8f9fb;border-top:0.5px solid var(--border);}
+tr.unassigned-row td{background:#fffbeb;}
+.rank{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:700;color:#fff;}
+.rk1{background:#f59e0b;}.rk2{background:#9ca3af;}.rk3{background:#b45309;}.rkn{background:#e5e7eb;color:#6b7280;}
+.bar-pct-wrap{display:flex;align-items:center;gap:6px;}
+.bp-track{flex:1;background:#f3f4f6;border-radius:3px;height:6px;overflow:hidden;}
+.bp-fill{height:100%;border-radius:3px;}
+.bp-pct{font-size:10px;color:var(--muted);min-width:26px;text-align:right;}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.chip-dot{width:8px;height:8px;border-radius:2px;}
+.skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:sh 1.4s infinite;border-radius:6px;}
+@keyframes sh{0%{background-position:-200% 0}100%{background-position:200% 0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon">원</div>
+    <div><div class="logo-name">원제우세무사사무소</div><div class="logo-sub">거래처 현황 대시보드</div></div>
+  </div>
+  <div class="header-r">
+    <span class="updated" id="upd">—</span>
+    <button class="btn" style="background:#374151;" onclick="downloadHtml()">↓ HTML 다운로드</button>
+    <button class="btn" id="btnR" onclick="load()">↻ 새로고침</button>
+  </div>
+</header>
+<main>
+  <div class="url-bar">
+    <label>Apps Script URL</label>
+    <input id="apiUrl" type="text" placeholder="https://script.google.com/macros/s/XXXXXXXXXX/exec">
+    <button class="btn" onclick="saveLoad()">불러오기</button>
+  </div>
+  <div id="err" style="display:none;" class="err"></div>
+  <div id="content"><div style="text-align:center;padding:60px;color:var(--muted);">Apps Script URL을 입력하고 불러오기를 클릭하세요.</div></div>
+</main>
+<script>
+const SC = {김연주:'#2563eb',원제우:'#059669',최민정:'#d97706',임민지:'#7c3aed',임채연:'#db2777',서다경:'#0891b2'};
+const TC = {법인:'#2563eb',병의원:'#db2777',산후:'#f59e0b',임대:'#7c3aed',개인:'#059669',발달:'#0891b2',기타:'#6b7280'};
+const TO = ['법인','병의원','산후','발달','임대','개인'];
+let charts={};
+
+let apiUrl = localStorage.getItem('wDashUrl')||'';
+document.getElementById('apiUrl').value = apiUrl;
+if(apiUrl) load();
+
+function saveLoad(){
+  apiUrl = document.getElementById('apiUrl').value.trim();
+  localStorage.setItem('wDashUrl', apiUrl);
+  load();
+}
+
+async function load(){
+  if(!apiUrl){showErr('URL을 입력해 주세요.');return;}
+  const btn=document.getElementById('btnR');
+  btn.disabled=true; btn.textContent='로딩 중...';
+  hideErr(); showSkeleton();
+  try{
+    const r = await fetch(apiUrl);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    if(d.error) throw new Error(d.error);
+    render(d);
+  }catch(e){
+    showErr('오류: '+e.message+'\n\n※ 확인사항:\n1. 배포 시 액세스 권한 → "모든 사용자"\n2. 구글 시트 시트명이 "거래처DB" 인지 확인\n3. 새 배포 후 URL이 바뀌었는지 확인');
+  }finally{
+    btn.disabled=false; btn.textContent='↻ 새로고침';
+  }
+}
+
+function render(d){
+  document.getElementById('upd').textContent='기준: '+d.lastUpdated;
+  Object.values(charts).forEach(c=>c.destroy()); charts={};
+
+  const s = d.summary;
+  // 안전한 숫자 변환
+  const totalFee    = Number(s.totalFee)||0;
+  const totalJijang = Number(s.totalJijang)||0;
+  const totalSingo  = Number(s.totalSingo)||0;
+  const singoAsgn   = Number(s.singoAssigned)||0;
+  const singoUnasgn = Number(s.singoUnassigned)||0;
+  const totalAvg    = Number(s.totalAvg)||0;
+  const woncheon    = Number(s.woncheon)||0;
+  const totalActive = Number(s.totalActive)||0;
+  const unassignedStaff = s.unassignedStaff||'원제우';
+
+  // 담당자 정렬 (기장료 내림차순)
+  const staffList = Object.entries(d.staffAgg||{})
+    .map(([n,v])=>([n,{count:Number(v.count)||0, fee:Number(v.fee)||0, byType:v.byType||{}}]))
+    .sort((a,b)=>b[1].fee-a[1].fee);
+  const maxFee = staffList[0]?.[1].fee||1;
+
+  // 유형별 정렬
+  const typeList = TO.filter(t=>d.typeAgg&&d.typeAgg[t])
+    .map(t=>[t,{count:Number(d.typeAgg[t].count)||0, fee:Number(d.typeAgg[t].fee)||0}]);
+  const maxTypeCnt = Math.max(...typeList.map(([,v])=>v.count),1);
+
+  // 신고대리 배분완료
+  const singoList = Object.entries(d.singoAssignedByStaff||{})
+    .map(([n,v])=>([n,{count:Number(v.count)||0, byType:v.byType||{}}]))
+    .sort((a,b)=>b[1].count-a[1].count);
+  const maxSingo = Math.max(...singoList.map(([,v])=>v.count), singoUnasgn, 1);
+
+  // 신고대리 미배분 유형
+  const unassignedByType = d.singoUnassignedByType||{};
+
+  document.getElementById('content').innerHTML = `
+  <div class="metrics">
+    <div class="mc blue"><div class="mc-label">기장 수임</div>
+      <div class="mc-val">${totalJijang}<span class="mc-unit">건</span></div>
+      <div class="mc-sub">기장료 있는 거래처</div></div>
+    <div class="mc blue"><div class="mc-label">월 기장료 합계</div>
+      <div class="mc-val">${fmt만(totalFee)}<span class="mc-unit">원</span></div>
+      <div class="mc-sub">기장수임 기준</div></div>
+    <div class="mc blue"><div class="mc-label">평균 기장료</div>
+      <div class="mc-val">${fmt만(totalAvg)}<span class="mc-unit">원</span></div>
+      <div class="mc-sub">기장 거래처당</div></div>
+    <div class="mc green"><div class="mc-label">신고대리 수임</div>
+      <div class="mc-val">${totalSingo}<span class="mc-unit">건</span></div>
+      <div class="mc-sub">배분 ${singoAsgn} · 미배분 ${singoUnasgn}</div></div>
+    <div class="mc gray"><div class="mc-label">원천세 대상</div>
+      <div class="mc-val">${woncheon}<span class="mc-unit">건</span></div>
+      <div class="mc-sub">상용/일용 Y</div></div>
+    <div class="mc gray"><div class="mc-label">수임 전체</div>
+      <div class="mc-val">${totalActive}<span class="mc-unit">건</span></div>
+      <div class="mc-sub">비사업자 포함</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">유형별 기장 현황 <span class="tag tag-j">기장수임</span></div>
+      <div id="typeBars"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">담당자별 기장료 <span class="tag tag-j">기장수임</span></div>
+      <div id="staffBars"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">담당자 × 유형 구성 <span class="tag tag-j">기장수임</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;" id="stackLegend"></div>
+      <div style="position:relative;height:240px;"><canvas id="stackChart" role="img" aria-label="담당자별 유형별 누적 막대"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">유형별 기장료 비중 <span class="tag tag-j">기장수임</span></div>
+      <div style="position:relative;height:200px;"><canvas id="doughnut" role="img" aria-label="유형별 기장료 도넛"></canvas></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;" id="dLegend"></div>
+    </div>
+  </div>
+
+  <div class="card-full">
+    <div class="card-title">담당자별 기장 수임 상세 <span class="tag tag-j">기장수임 · 기장료 있는 거래처</span></div>
+    <table>
+      <thead><tr>
+        <th style="width:28px;">#</th><th>담당자</th>
+        ${typeList.map(([t])=>`<th class="r"><span class="badge b${t}">${t}</span></th>`).join('')}
+        <th class="r">합계</th><th class="r">기장료 합계</th><th class="r">평균</th>
+        <th style="width:110px;" class="r">비중</th>
+      </tr></thead>
+      <tbody>${staffList.map(([name,info],i)=>{
+        const clr=SC[name]||'#6b7280';
+        const pct=totalFee>0?Math.round(info.fee/totalFee*100):0;
+        const avg=info.count>0?fmt만(Math.round(info.fee/info.count)):'—';
+        return `<tr>
+          <td><span class="rank rk${i<3?i+1:'n'}">${i+1}</span></td>
+          <td style="font-weight:500;color:${clr};">${name}</td>
+          ${typeList.map(([t])=>{const v=info.byType[t];return v&&v.count?`<td class="r">${v.count}</td>`:`<td class="dash">—</td>`;}).join('')}
+          <td class="r" style="font-weight:500;">${info.count}건</td>
+          <td class="r" style="font-weight:500;">${info.fee.toLocaleString()}원</td>
+          <td class="r">${avg}</td>
+          <td><div class="bar-pct-wrap">
+            <div class="bp-track"><div class="bp-fill" style="width:${pct}%;background:${clr};"></div></div>
+            <span class="bp-pct">${pct}%</span>
+          </div></td>
+        </tr>`;
+      }).join('')}</tbody>
+      <tfoot><tr>
+        <td colspan="2" style="padding:8px 10px;">합계</td>
+        ${typeList.map(([t])=>`<td class="r">${d.typeAgg[t].count}</td>`).join('')}
+        <td class="r">${totalJijang}건</td>
+        <td class="r">${totalFee.toLocaleString()}원</td>
+        <td class="r">${fmt만(totalAvg)}</td><td></td>
+      </tr></tfoot>
+    </table>
+  </div>
+
+  <div class="card-full">
+    <div class="card-title">
+      담당자별 신고대리 상세
+      <span class="tag tag-s">배분완료 ${singoAsgn}건</span>
+      <span class="tag tag-w">미배분(${unassignedStaff}) ${singoUnasgn}건</span>
+    </div>
+    <table>
+      <thead><tr>
+        <th style="width:28px;">#</th><th>담당자</th>
+        ${TO.map(t=>`<th class="r"><span class="badge b${t}">${t}</span></th>`).join('')}
+        <th class="r"><span class="badge b기타">기타</span></th>
+        <th class="r">합계</th><th style="width:110px;" class="r">비중</th>
+      </tr></thead>
+      <tbody>
+        ${singoList.map(([name,info],i)=>{
+          const clr=SC[name]||'#6b7280';
+          const pct=totalSingo>0?Math.round(info.count/totalSingo*100):0;
+          return `<tr>
+            <td><span class="rank rk${i<3?i+1:'n'}">${i+1}</span></td>
+            <td style="font-weight:500;color:${clr};">${name}</td>
+            ${TO.map(t=>{const v=info.byType[t];return v?`<td class="r">${v}</td>`:`<td class="dash">—</td>`;}).join('')}
+            ${(()=>{const v=info.byType['기타'];return v?`<td class="r">${v}</td>`:`<td class="dash">—</td>`;})()}
+            <td class="r" style="font-weight:500;">${info.count}건</td>
+            <td><div class="bar-pct-wrap">
+              <div class="bp-track"><div class="bp-fill" style="width:${pct}%;background:${clr};"></div></div>
+              <span class="bp-pct">${pct}%</span>
+            </div></td>
+          </tr>`;
+        }).join('')}
+        <tr class="unassigned-row">
+          <td><span style="font-size:11px;color:#92400e;font-weight:500;">미</span></td>
+          <td style="font-weight:500;color:${SC[unassignedStaff]||'#6b7280'};">
+            ${unassignedStaff} <span style="font-size:11px;background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:3px;">미배분</span>
+          </td>
+          ${TO.map(t=>{const v=unassignedByType[t];return v?`<td class="r">${v}</td>`:`<td class="dash">—</td>`;}).join('')}
+          ${(()=>{const v=unassignedByType['기타'];return v?`<td class="r">${v}</td>`:`<td class="dash">—</td>`;})()}
+          <td class="r" style="font-weight:500;">${singoUnasgn}건</td>
+          <td><div class="bar-pct-wrap">
+            <div class="bp-track"><div class="bp-fill" style="width:${totalSingo>0?Math.round(singoUnasgn/totalSingo*100):0}%;background:#d97706;"></div></div>
+            <span class="bp-pct">${totalSingo>0?Math.round(singoUnasgn/totalSingo*100):0}%</span>
+          </div></td>
+        </tr>
+      </tbody>
+      <tfoot><tr>
+        <td colspan="2" style="padding:8px 10px;">합계</td>
+        ${TO.map(t=>{
+          const asgn=singoList.reduce((s,[,v])=>s+(Number(v.byType[t])||0),0);
+          const unasgn=Number(unassignedByType[t])||0;
+          return `<td class="r">${asgn+unasgn}</td>`;
+        }).join('')}
+        ${(()=>{
+          const asgn=singoList.reduce((s,[,v])=>s+(Number(v.byType['기타'])||0),0);
+          const unasgn=Number(unassignedByType['기타'])||0;
+          return `<td class="r">${asgn+unasgn}</td>`;
+        })()}
+        <td class="r">${totalSingo}건</td><td></td>
+      </tr></tfoot>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">과세유형별 <span class="tag tag-j">기장수임</span></div>
+      <div id="taxBars"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">원천세 신고 대상 <span class="tag tag-j">기장수임</span></div>
+      <div id="wonBars"></div>
+    </div>
+  </div>
+  `;
+
+  // 유형 바
+  const tbEl=document.getElementById('typeBars');
+  typeList.forEach(([t,v])=>{
+    const pct=Math.round(v.count/maxTypeCnt*100);
+    tbEl.innerHTML+=`<div class="bar-item">
+      <div class="bar-meta"><span class="bar-name"><span class="badge b${t}">${t}</span></span>
+      <span class="bar-nums">${v.count}건 · ${fmt만(v.fee)}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${TC[t]};">${pct>18?v.count+'건':''}</div></div>
+    </div>`;
+  });
+
+  // 담당자 바
+  const sbEl=document.getElementById('staffBars');
+  staffList.forEach(([name,info])=>{
+    const pct=Math.round(info.fee/maxFee*100);
+    const clr=SC[name]||'#6b7280';
+    sbEl.innerHTML+=`<div class="bar-item">
+      <div class="bar-meta"><span class="bar-name" style="color:${clr};">${name} <span style="color:var(--muted);font-weight:400;">${info.count}건</span></span>
+      <span class="bar-nums">${fmt만(info.fee)}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${clr};">${pct>18?fmt만(info.fee):''}</div></div>
+    </div>`;
+  });
+
+  // 누적 차트
+  document.getElementById('stackLegend').innerHTML=typeList.map(([t])=>
+    `<span class="chip"><span class="chip-dot" style="background:${TC[t]};"></span>${t}</span>`).join('');
+  charts.stack=new Chart(document.getElementById('stackChart'),{
+    type:'bar',
+    data:{labels:staffList.map(([n])=>n),
+      datasets:typeList.map(([t])=>({label:t,
+        data:staffList.map(([,info])=>{const v=info.byType[t];return v?Number(v.count)||0:0;}),
+        backgroundColor:TC[t]}))},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.parsed.y+'건'}}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'건'}}}}
+  });
+
+  // 도넛
+  charts.doughnut=new Chart(document.getElementById('doughnut'),{
+    type:'doughnut',
+    data:{labels:typeList.map(([t])=>t),
+      datasets:[{data:typeList.map(([,v])=>v.fee),backgroundColor:typeList.map(([t])=>TC[t]),borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmt만(ctx.parsed)}}}}
+  });
+  document.getElementById('dLegend').innerHTML=typeList.map(([t,v])=>
+    `<span class="chip"><span class="chip-dot" style="background:${TC[t]};"></span>${t} ${totalFee>0?Math.round(v.fee/totalFee*100):0}%</span>`).join('');
+
+  // 과세유형 바
+  const txEl=document.getElementById('taxBars');
+  const txData=Object.entries(d.taxType||{}).sort((a,b)=>b[1]-a[1]);
+  const maxTx=Math.max(...txData.map(([,v])=>v),1);
+  txData.forEach(([t,cnt])=>{
+    const pct=Math.round(cnt/maxTx*100);
+    txEl.innerHTML+=`<div class="bar-item">
+      <div class="bar-meta"><span class="bar-name">${t}</span><span class="bar-nums">${cnt}건</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:#4b5563;">${pct>18?cnt+'건':''}</div></div>
+    </div>`;
+  });
+
+  // 원천세 바
+  const wonEl=document.getElementById('wonBars');
+  const wonData=staffList.filter(([,info])=>info.count>0);
+  const maxWon=Math.max(...wonData.map(([,info])=>info.count),1);
+  wonData.forEach(([name,info])=>{
+    const clr=SC[name]||'#6b7280';
+    const wonCnt=Object.values(info.byType).reduce((s,v)=>s+(Number(v?.count)||0),0);
+    const pct=Math.round(info.count/maxWon*100);
+    wonEl.innerHTML+=`<div class="bar-item">
+      <div class="bar-meta"><span class="bar-name" style="color:${clr};">${name}</span>
+      <span class="bar-nums">${info.count}건</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${clr};">${pct>18?info.count+'건':''}</div></div>
+    </div>`;
+  });
+}
+
+function fmt만(n){
+  const m=Math.round((Number(n)||0)/10000);
+  return m>=10000?(m/10000).toFixed(1)+'억':m.toLocaleString()+'만';
+}
+function showSkeleton(){
+  document.getElementById('content').innerHTML=
+    `<div class="metrics">${Array(6).fill(`<div class="mc"><div class="skeleton" style="height:12px;width:55%;margin-bottom:8px;"></div><div class="skeleton" style="height:26px;width:75%;"></div></div>`).join('')}</div>
+    <div style="text-align:center;padding:40px;color:#9ca3af;font-size:13px;">구글 시트에서 데이터 불러오는 중...</div>`;
+}
+function showErr(m){const e=document.getElementById('err');e.style.display='block';e.textContent=m;}
+function hideErr(){document.getElementById('err').style.display='none';}
+function downloadHtml(){
+  const src = document.documentElement.outerHTML;
+  const blob = new Blob([src], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dashboard_db.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
+</html>
